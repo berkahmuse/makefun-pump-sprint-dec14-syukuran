@@ -1,4 +1,7 @@
 // Breadth-first launch scalp with a selective mature-burst sleeve and a guardrail probe.
+// Revision note: parameters below are the sweep-selected values; guardrail
+// pacing constants are named where they are used so the probe logic stays
+// auditable without changing any tuned threshold.
 // Pump.fun 6H Paper Sprint (Dec 14) — deterministic, no clock, no randomness, no I/O beyond
 // the agent-fun/replay/v2 stdin/stdout line protocol, implemented here in one file.
 //
@@ -43,6 +46,9 @@ interface Holding { tokens: bigint; cost: bigint; entrySlot: number; sleeve: Sle
 
 const SOL = 1_000_000_000n;
 const BPS = 10_000n;
+// Guardrail probe pacing: one distinct coin per this many slots keeps the
+// 20-coin minimum in reach over a 6-hour final window.
+const PROBE_PACE_SLOTS = 4200;
 
 const P = {
   main: {
@@ -58,7 +64,7 @@ const P = {
     stakeMax: 120_000_000n, tp: 1.08, sl: 0.85, timeStop: 160,
   },
   probe: {
-    startSlot: 20_000, paceSlots: 4_200, gapSlots: 800, minAge: 400,
+    startSlot: 20_000, paceSlots: PROBE_PACE_SLOTS, gapSlots: 800, minAge: 400,
     rqMin: 5, stake: 12_000_000n, minStake: 10_000_000n,
   },
   buySlippageBps: 10_000,
